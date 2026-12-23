@@ -3,13 +3,14 @@
 *{box-sizing:border-box}body{margin:0;background:#101721;color:#e3eaf3;font:15px system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:24px}h1{font-size:32px;margin:12px 0}h2{font-size:19px;margin:0 0 12px}.tag{color:#a7e9bc;background:#234332;padding:6px 12px;border-radius:20px}.muted,footer{color:#adbdce}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.card,section{background:#192331;border:1px solid #304055;border-radius:14px;padding:16px;margin-top:12px}.value{font-size:25px;font-weight:650}button{background:#8fc9ff;border:0;border-radius:8px;padding:10px 16px;font-weight:bold;cursor:pointer;margin:4px}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:9px 5px;border-bottom:1px solid #304055}section{overflow:auto}footer{margin-top:20px;font-size:13px}
 </style>
 <main><span class="tag">SIMULARE · 100 $ virtuali</span><h1>Solana Desk</h1><p class="muted">Strategia Second Wind pentru memecoinuri Solana</p>
-<button id="start">Pornește simularea</button><button id="stop">Pauză</button>
+<button id="start">Reia simularea</button><button id="stop">Pauză</button>
 <div class="grid"><div class="card">Valoare estimată<div class="value" id="equity">100 $</div></div><div class="card">Numerar<div class="value" id="cash">100 $</div></div><div class="card">Poziții<div class="value" id="count">0</div></div></div>
-<section><h2>Stare</h2><div id="status">Apasă Pornește simularea.</div></section>
-<section><h2>Poziții virtuale</h2><div id="positions"></div></section>
+<section><h2>Stare</h2><div id="status">Pornește automat…</div></section>
+<section><h2>Tranzacții · cumpărări și vânzări</h2><p class="muted">Prețuri și rezultate simulate, cu taxe estimate. Stopul este un prag urmărit de pagină și poate fi depășit.</p><div id="tradebox"></div></section><section><h2>Poziții virtuale</h2><div id="positions"></div></section>
 <section><h2>Rezultate închise</h2><div id="closed"></div></section>
 <section><h2>Decizii și motive</h2><p class="muted">Ales = intrare virtuală. Respins = reguli neîndeplinite. Blocat = limită de risc. În așteptare = nu a fost analizată încă.</p><div id="candidates"></div></section>
 <section><h2>Jurnal</h2><ul id="events"></ul></section>
-<footer>Ține pagina deschisă pentru monitorizare. Browserul poate suspenda pagina în fundal. Datele se păstrează în acest browser. Fără bani reali. Costuri estimate 2% taxă și 1% alunecare pe sens. Strategia nu are profitabilitate demonstrată. Date: GeckoTerminal și DEX Screener.</footer></main>
+<footer>Pornește automat la deschidere. Ține pagina deschisă pentru monitorizare. Browserul poate suspenda pagina în fundal. Datele se păstrează în acest browser. Fără bani reali. Costuri estimate 2% taxă și 1% alunecare pe sens. Strategia nu are profitabilitate demonstrată. Date: GeckoTerminal și DEX Screener.</footer></main>
 <script src="app.js"></script></html>
+
 

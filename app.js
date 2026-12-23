@@ -22,6 +22,13 @@ function render(){
  table('positions',['Monedă','Intrare $','Cost','Motiv intrare'],s.positions.map(p=>[p.name,Number(p.entry).toPrecision(5),usd(p.cost),p.why||'Second Wind']));
  table('closed',['Monedă','Ieșire','Rezultat'],s.closed.slice(0,100).map(p=>[p.name,p.reason,usd(p.pnl)]));
  table('candidates',['Pereche','Decizie','Explicație'],s.candidates.map(p=>[p.name,p.decision||(p.signal?'Semnal':'Respins'),p.reason||'Scanare anterioară']));
+ const fmtPrice=v=>Number.isFinite(Number(v))&&Number(v)>0?Number(v).toPrecision(6)+' $':'—';
+ const fmtTime=v=>v?new Date(v).toLocaleString('ro-RO'):'—';
+ const trades=[
+  ...s.positions.map(p=>[p.name,'Deschisă',fmtTime(p.opened),fmtPrice(p.entry),fmtPrice(p.stop||p.entry*.6),fmtTime(null),'—','—']),
+  ...s.closed.slice(0,100).map(p=>[p.name,p.reason||'Închisă',fmtTime(p.opened),fmtPrice(p.entry),fmtPrice(p.stop||p.entry*.6),fmtTime(p.closedAt||p.time),fmtPrice(p.exit),usd(p.pnl)])
+ ];
+ table('tradebox',['Monedă','Stare / ieșire','Cumpărat virtual','Preț intrare','Stop virtual','Vândut virtual','Preț ieșire','Profit / pierdere'],trades);
  $('events').replaceChildren(...s.events.map(v=>{const l=document.createElement('li');l.textContent=v;return l}));
 }
 async function get(u){const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
@@ -46,7 +53,7 @@ async function watch(){
    if(!(v>0&&liq>0)||q.baseToken?.address!==p.mint){log('Date lipsă '+p.name);continue}
    p.mark=v;p.high=Math.max(p.high,v);
    const reason=v<=p.entry*.6?'-40%':liq<=p.liq*.7?'Lichiditate -30%':v>=p.entry*1.5?'+50%':v<=p.high*.7?'Trailing -30%':Date.now()-p.opened>=172800000?'48 h':null;
-   if(reason){const proceeds=p.tokens*v*.99*.98,pnl=proceeds-p.cost;s.cash+=proceeds;s.positions=s.positions.filter(x=>x!==p);s.closed.unshift({...p,pnl,reason,time:new Date().toISOString()});log('IEȘIRE '+p.name+' · '+reason+' · '+usd(pnl))}
+   if(reason){const exit=v*.99,proceeds=p.tokens*exit*.98,pnl=proceeds-p.cost;s.cash+=proceeds;s.positions=s.positions.filter(x=>x!==p);s.closed.unshift({...p,pnl,reason,exit,closedAt:new Date().toISOString(),time:new Date().toISOString()});log('IEȘIRE '+p.name+' · '+reason+' · '+usd(pnl))}
   }catch(e){log('Date indisponibile '+p.name+' · '+e.message)}
  }
 }
@@ -73,7 +80,7 @@ async function scan(){
    if(!(v>0&&liquidity>=50000)||q.baseToken?.address!==mint){row.decision='Blocat';row.reason+=' · Preț sau lichiditate indisponibilă';continue}
    if(!running){row.decision='Pauză';continue}
    const entry=v*1.01;
-   s.positions.push({name:a.name,pool,mint,entry,mark:v,high:entry,liq:liquidity,cost:10,tokens:10*.98/entry,opened:Date.now(),why:sig.reason});
+   s.positions.push({name:a.name,pool,mint,entry,stop:entry*.6,mark:v,high:entry,liq:liquidity,cost:10,tokens:10*.98/entry,opened:Date.now(),why:sig.reason});
    s.cash-=10;s.seen[pool]=sig.time;row.decision='Ales · virtual';row.reason+=' · Intrare 10 $ virtuali';log('INTRARE '+a.name+' · '+sig.reason);save();
   }catch(e){row.decision='Date lipsă';row.reason=e.message}
  }
@@ -90,5 +97,6 @@ async function tick(){
 }
 $('start').onclick=()=>{running=true;lastScan=0;lastWatch=0;tick()};
 $('stop').onclick=()=>{running=false;$('status').textContent='În pauză. Pozițiile nu sunt monitorizate.'};
-render();setInterval(tick,10000);
+render();running=true;tick();setInterval(tick,10000);
+
 
